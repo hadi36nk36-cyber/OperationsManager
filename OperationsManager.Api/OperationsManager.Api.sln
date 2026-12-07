@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37314.3
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OperationsManager.Api", "OperationsManager.Api.csproj", "{52C812A5-6D98-4147-B1E7-62181293E067}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OperationsManager.Tests", "..\OperationManager.Tests\OperationsManager.Tests.csproj", "{B8A530F1-67DD-4FA1-993E-127CEC0CFA9A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{52C812A5-6D98-4147-B1E7-62181293E067}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{52C812A5-6D98-4147-B1E7-62181293E067}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{52C812A5-6D98-4147-B1E7-62181293E067}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{52C812A5-6D98-4147-B1E7-62181293E067}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B8A530F1-67DD-4FA1-993E-127CEC0CFA9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B8A530F1-67DD-4FA1-993E-127CEC0CFA9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B8A530F1-67DD-4FA1-993E-127CEC0CFA9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B8A530F1-67DD-4FA1-993E-127CEC0CFA9A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {55AFFF45-0ECF-4319-8396-2B55BA52A2FD}
+	EndGlobalSection
+EndGlobal
