@@ -1,4 +1,6 @@
-﻿using OperationsManager.Api.Domain.Interfaces;
+﻿
+using OperationsManager.Api.Domain.Enums;
+using OperationsManager.Api.Domain.Interfaces;
 
 namespace OperationsManager.Api.Domain.Entities;
 
@@ -10,7 +12,7 @@ public class User : IAuditableEntity
 
     public string PasswordHash { get; set; } = null!;
 
-    public string Role { get; set; } = "User";
+    public Role Role { get; set; } = Role.Employee;
 
     public bool IsActive { get; set; } = true;
 
@@ -20,9 +22,9 @@ public class User : IAuditableEntity
 
     public DateTime? LastLoginAt { get; set; }
 
-    public int? EmployeeId { get; set; }
+    public int EmployeeId { get; set; }
 
-    public Employee? Employee { get; set; }
+    public Employee Employee { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; }
 

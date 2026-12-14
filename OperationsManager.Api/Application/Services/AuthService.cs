@@ -1,8 +1,12 @@
-﻿using OperationsManager.Api.Application.DTOs.Auth;
+﻿
+using OperationsManager.Api.Application.DTOs.Auth;
+using OperationsManager.Api.Application.DTOs.User;
 using OperationsManager.Api.Application.Interfaces.Repositoreis;
 using OperationsManager.Api.Application.Interfaces.Services;
 using OperationsManager.Api.Domain.Entities;
+using OperationsManager.Api.Domain.Enums;
 using OperationsManager.Api.Domain.Exceptions;
+using OperationsManager.Api.Domain.ValueObjects;
 using OperationsManager.Api.Infrastructure.Services;
 
 namespace OperationsManager.Api.Application.Services;
@@ -11,14 +15,14 @@ public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRepository _employeeRepository;
-    private readonly PasswordHasher _passwordHasher;
-    private readonly JwtTokenService _jwtTokenService;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtTokenService _jwtTokenService;
 
     public AuthService(
         IUserRepository userRepository,
         IEmployeeRepository employeeRepository,
-        PasswordHasher passwordHasher,
-        JwtTokenService jwtTokenService)
+        IPasswordHasher passwordHasher,
+        IJwtTokenService jwtTokenService)
     {
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
@@ -28,31 +32,37 @@ public class AuthService : IAuthService
 
     #region Register
 
-    public async Task<TokenDto> RegisterAsync(RegisterDto dto)
+    public async Task<TokenDto> RegisterAsync(AuthDto dto)
     {
         if (await _userRepository.IsUsernameDuplicateAsync(dto.Username))
             throw new DuplicateException("این نام کاربری قبلاً ثبت شده است.");
 
-        if (dto.EmployeeId.HasValue)
+        var nationalCode = new NationalCode(dto.Username);
+
+        var employee = await _employeeRepository
+            .SearchByNationalCodeAsync(nationalCode, true);
+
+        if (employee == null)
         {
-            var employee = await _employeeRepository.GetByIdAsync(dto.EmployeeId.Value);
+            var inactiveEmployee = await _employeeRepository
+                .SearchByNationalCodeAsync(nationalCode, false);
 
-            if (employee == null)
-                throw new NotFoundException("پرسنل موردنظر یافت نشد.");
+            if (inactiveEmployee != null)
+                throw new OperationNotAllowedException(
+                    "برای پرسنل غیرفعال امکان ساخت حساب وجود ندارد.");
 
-            if (!employee.IsActive)
-                throw new OperationNotAllowedException("برای پرسنل غیرفعال امکان ساخت حساب وجود ندارد.");
-
-            if (await _userRepository.HasEmployeeAccountAsync(dto.EmployeeId.Value))
-                throw new DuplicateException("این پرسنل قبلاً حساب کاربری دارد.");
+            throw new NotFoundException("پرسنلی با این کد ملی یافت نشد.");
         }
+
+        if (await _userRepository.HasEmployeeAccountAsync(employee.Id))
+            throw new DuplicateException("این پرسنل قبلاً حساب کاربری دارد.");
 
         var user = new User
         {
-            Username = dto.Username,
+            Username = nationalCode.Value,
             PasswordHash = _passwordHasher.Hash(dto.Password),
-            EmployeeId = dto.EmployeeId,
-            Role = "User",
+            EmployeeId = employee.Id,
+            Role = Role.Employee,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
@@ -60,7 +70,8 @@ public class AuthService : IAuthService
         var refreshToken = _jwtTokenService.GenerateRefreshToken();
 
         user.RefreshToken = refreshToken;
-        user.RefreshTokenExpiryTime = _jwtTokenService.GetRefreshTokenExpiry();
+        user.RefreshTokenExpiryTime =
+            _jwtTokenService.GetRefreshTokenExpiry();
 
         await _userRepository.AddAsync(user);
 
@@ -76,7 +87,7 @@ public class AuthService : IAuthService
 
     #region Login
 
-    public async Task<TokenDto> LoginAsync(LoginDto dto)
+    public async Task<TokenDto> LoginAsync(AuthDto dto)
     {
         var user = await _userRepository.GetByUsernameAsync(dto.Username);
 
@@ -84,13 +95,24 @@ public class AuthService : IAuthService
             !user.IsActive ||
             !_passwordHasher.Verify(dto.Password, user.PasswordHash))
         {
-            throw new AuthenticationException("نام کاربری یا رمز عبور اشتباه است.");
+            throw new AuthenticationException(
+                "نام کاربری یا رمز عبور اشتباه است.");
         }
+        if (!user.IsActive)
+            throw new OperationNotAllowedException(
+                "حساب کاربری غیرفعال است.");
+
+        var employee = await _employeeRepository.GetByIdAsync(user.EmployeeId);
+
+        if (employee == null || !employee.IsActive)
+            throw new AuthenticationException(
+                "حساب کاربری به دلیل غیرفعال بودن پرسنل قابل استفاده نیست.");
 
         var refreshToken = _jwtTokenService.GenerateRefreshToken();
 
         user.RefreshToken = refreshToken;
-        user.RefreshTokenExpiryTime = _jwtTokenService.GetRefreshTokenExpiry();
+        user.RefreshTokenExpiryTime =
+            _jwtTokenService.GetRefreshTokenExpiry();
         user.LastLoginAt = DateTime.UtcNow;
 
         await _userRepository.UpdateAsync(user);
@@ -116,13 +138,21 @@ public class AuthService : IAuthService
             user.RefreshTokenExpiryTime == null ||
             user.RefreshTokenExpiryTime <= DateTime.UtcNow)
         {
-            throw new AuthenticationException("Refresh Token نامعتبر یا منقضی شده است.");
+            throw new AuthenticationException(
+                "Refresh Token نامعتبر یا منقضی شده است.");
         }
+
+        var employee = await _employeeRepository.GetByIdAsync(user.EmployeeId);
+
+        if (employee == null || !employee.IsActive)
+            throw new AuthenticationException(
+                "حساب کاربری به دلیل غیرفعال بودن پرسنل قابل استفاده نیست.");
 
         var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
 
         user.RefreshToken = newRefreshToken;
-        user.RefreshTokenExpiryTime = _jwtTokenService.GetRefreshTokenExpiry();
+        user.RefreshTokenExpiryTime =
+            _jwtTokenService.GetRefreshTokenExpiry();
 
         await _userRepository.UpdateAsync(user);
 

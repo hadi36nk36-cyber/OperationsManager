@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.Employee;
 using OperationsManager.Api.Application.Interfaces.Services;
 using OperationsManager.Api.Domain.ValueObjects;
@@ -7,6 +8,7 @@ namespace OperationsManager.Api.Presentation.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin,DepartmentManager")]
 public class EmployeeController : ControllerBase
 {
     private readonly IEmployeeService _employeeService;
@@ -50,6 +52,7 @@ public class EmployeeController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         await _employeeService.DeleteAsync(id);
@@ -57,6 +60,7 @@ public class EmployeeController : ControllerBase
     }
 
     [HttpPatch("{id}/activate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Activate(int id)
     {
         await _employeeService.ActivateAsync(id);
@@ -64,6 +68,7 @@ public class EmployeeController : ControllerBase
     }
 
     [HttpPatch("{id}/deactivate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Deactivate(int id)
     {
         await _employeeService.DeactivateAsync(id);
@@ -75,7 +80,9 @@ public class EmployeeController : ControllerBase
     #region Search
 
     [HttpGet("search/personnel-code")]
-    public async Task<IActionResult> SearchByPersonnelCode([FromQuery] string personnelCode, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByPersonnelCode(
+        [FromQuery] string personnelCode,
+        [FromQuery] bool isActive = true)
     {
         var employee = await _employeeService.SearchByPersonnelCodeAsync(personnelCode, isActive);
 
@@ -86,12 +93,15 @@ public class EmployeeController : ControllerBase
     }
 
     [HttpGet("search/national-code")]
-    public async Task<IActionResult> SearchByNationalCode([FromQuery] string nationalCode, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByNationalCode(
+        [FromQuery] string nationalCode,
+        [FromQuery] bool isActive = true)
     {
         if (!NationalCode.IsValid(nationalCode))
             return BadRequest("کد ملی وارد شده معتبر نیست.");
 
-        var employee = await _employeeService.SearchByNationalCodeAsync(new NationalCode(nationalCode), isActive);
+        var employee = await _employeeService.SearchByNationalCodeAsync(
+            new NationalCode(nationalCode), isActive);
 
         if (employee == null)
             return NotFound();
@@ -100,7 +110,9 @@ public class EmployeeController : ControllerBase
     }
 
     [HttpGet("search/last-name")]
-    public async Task<IActionResult> SearchByLastName([FromQuery] string lastName, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByLastName(
+        [FromQuery] string lastName,
+        [FromQuery] bool isActive = true)
     {
         var employees = await _employeeService.SearchByLastNameAsync(lastName, isActive);
         return Ok(employees);
@@ -111,14 +123,20 @@ public class EmployeeController : ControllerBase
     #region Filter
 
     [HttpGet("filter/created-at")]
-    public async Task<IActionResult> FilterByCreatedAt([FromQuery] DateTime fromDate, [FromQuery] DateTime toDate, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByCreatedAt(
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate,
+        [FromQuery] bool isActive = true)
     {
         var employees = await _employeeService.FilterByCreatedAtAsync(fromDate, toDate, isActive);
         return Ok(employees);
     }
 
     [HttpGet("filter/updated-at")]
-    public async Task<IActionResult> FilterByUpdatedAt([FromQuery] DateTime fromDate, [FromQuery] DateTime toDate, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByUpdatedAt(
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate,
+        [FromQuery] bool isActive = true)
     {
         var employees = await _employeeService.FilterByUpdatedAtAsync(fromDate, toDate, isActive);
         return Ok(employees);

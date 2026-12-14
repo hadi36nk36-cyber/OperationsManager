@@ -1,4 +1,6 @@
-﻿namespace OperationsManager.Api.Domain.ValueObjects;
+﻿using OperationsManager.Api.Domain.Exceptions;
+
+namespace OperationsManager.Api.Domain.ValueObjects;
 
 public record NationalCode
 {
@@ -7,7 +9,7 @@ public record NationalCode
     public NationalCode(string value)
     {
         if (!IsValid(value))
-            throw new ArgumentException("کد ملی وارد شده معتبر نیست.");
+            throw new BusinessException("کد ملی وارد شده معتبر نیست.");
 
         Value = value;
     }
@@ -17,7 +19,7 @@ public record NationalCode
         if (string.IsNullOrWhiteSpace(value))
             return false;
 
-        if (value.Length != 10 || !value.All(char.IsDigit))
+        if (value.Length != 10 || !value.All(c => c >= '0' && c <= '9'))
             return false;
 
         int[] coefficients = { 10, 9, 8, 7, 6, 5, 4, 3, 2 };

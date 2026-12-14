@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.CompanyAsset;
 using OperationsManager.Api.Application.Interfaces.Services;
 using OperationsManager.Api.Domain.Enums;
@@ -7,6 +8,7 @@ namespace OperationsManager.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin,DepartmentManager")]
 public class CompanyAssetController : ControllerBase
 {
     private readonly ICompanyAssetService _companyAssetService;

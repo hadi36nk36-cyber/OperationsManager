@@ -1,4 +1,6 @@
-﻿using Microsoft.IdentityModel.Tokens;
+﻿
+using Microsoft.IdentityModel.Tokens;
+using OperationsManager.Api.Application.Interfaces.Services;
 using OperationsManager.Api.Domain.Entities;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -7,7 +9,7 @@ using System.Text;
 
 namespace OperationsManager.Api.Infrastructure.Services;
 
-public class JwtTokenService
+public class JwtTokenService : IJwtTokenService
 {
     private readonly IConfiguration _configuration;
 
@@ -15,6 +17,8 @@ public class JwtTokenService
     {
         _configuration = configuration;
     }
+
+    #region Access Token
 
     public string GenerateAccessToken(User user)
     {
@@ -28,42 +32,58 @@ public class JwtTokenService
 
         var claims = new[]
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-            new Claim(ClaimTypes.Role, user.Role)
+            new Claim(
+                JwtRegisteredClaimNames.Sub,
+                user.Id.ToString()),
+
+            new Claim(
+                ClaimTypes.NameIdentifier,
+                user.Id.ToString()),
+
+            new Claim(
+                JwtRegisteredClaimNames.UniqueName,
+                user.Username),
+
+            new Claim(
+                ClaimTypes.Role,
+                user.Role.ToString())
         };
 
         var token = new JwtSecurityToken(
             issuer: _configuration["Jwt:Issuer"],
             audience: _configuration["Jwt:Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(
-                int.Parse(_configuration["Jwt:AccessTokenExpirationMinutes"]!)),
+            expires: GetAccessTokenExpiry(),
             signingCredentials: credentials
         );
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    public string GenerateRefreshToken()
-    {
-        var randomNumber = new byte[64];
-
-        using var rng = RandomNumberGenerator.Create();
-        rng.GetBytes(randomNumber);
-
-        return Convert.ToBase64String(randomNumber);
-    }
-
     public DateTime GetAccessTokenExpiry()
     {
         return DateTime.UtcNow.AddMinutes(
-            int.Parse(_configuration["Jwt:AccessTokenExpirationMinutes"]!));
+            int.Parse(
+                _configuration["Jwt:AccessTokenExpirationMinutes"]!));
+    }
+
+    #endregion
+
+    #region Refresh Token
+
+    public string GenerateRefreshToken()
+    {
+        var randomNumber = RandomNumberGenerator.GetBytes(64);
+
+        return Convert.ToBase64String(randomNumber);
     }
 
     public DateTime GetRefreshTokenExpiry()
     {
         return DateTime.UtcNow.AddDays(
-            int.Parse(_configuration["Jwt:RefreshTokenExpirationDays"]!));
+            int.Parse(
+                _configuration["Jwt:RefreshTokenExpirationDays"]!));
     }
+
+    #endregion
 }

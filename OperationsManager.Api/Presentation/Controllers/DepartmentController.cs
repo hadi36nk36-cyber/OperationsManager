@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.Department;
 using OperationsManager.Api.Application.Interfaces.Services;
 
@@ -6,6 +7,7 @@ namespace OperationsManager.Api.Presentation.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin,DepartmentManager")]
 public class DepartmentController : ControllerBase
 {
     private readonly IDepartmentService _departmentService;

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using OperationsManager.Api.Application.DTOs.WorkTask;
 using OperationsManager.Api.Application.Interfaces.Services;
@@ -8,6 +9,7 @@ namespace OperationsManager.Api.Presentation.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class WorkTaskController : ControllerBase
 {
     private readonly IWorkTaskService _workTaskService;
@@ -27,6 +29,7 @@ public class WorkTaskController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Create([FromBody] WorkTaskDto dto)
     {
         var id = await _workTaskService.CreateAsync(dto);
@@ -46,6 +49,7 @@ public class WorkTaskController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = nameof(Role.Admin))]
     public async Task<IActionResult> Delete(int id)
     {
         await _workTaskService.DeleteAsync(id);
@@ -53,6 +57,7 @@ public class WorkTaskController : ControllerBase
     }
 
     [HttpPatch("{id}/activate")]
+    [Authorize(Roles = nameof(Role.Admin))]
     public async Task<IActionResult> Activate(int id)
     {
         await _workTaskService.ActivateAsync(id);
@@ -60,6 +65,7 @@ public class WorkTaskController : ControllerBase
     }
 
     [HttpPatch("{id}/deactivate")]
+    [Authorize(Roles = nameof(Role.Admin))]
     public async Task<IActionResult> Deactivate(int id)
     {
         await _workTaskService.DeactivateAsync(id);
@@ -71,7 +77,9 @@ public class WorkTaskController : ControllerBase
     #region Search
 
     [HttpGet("search/task-code")]
-    public async Task<IActionResult> SearchByTaskCode([FromQuery] string taskCode, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByTaskCode(
+        [FromQuery] string taskCode,
+        [FromQuery] bool isActive = true)
     {
         var task = await _workTaskService.SearchByTaskCodeAsync(taskCode, isActive);
 
@@ -82,21 +90,27 @@ public class WorkTaskController : ControllerBase
     }
 
     [HttpGet("search/title")]
-    public async Task<IActionResult> SearchByTitle([FromQuery] string title, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByTitle(
+        [FromQuery] string title,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.SearchByTitleAsync(title, isActive);
         return Ok(tasks);
     }
 
     [HttpGet("search/assignee/{assigneeId}")]
-    public async Task<IActionResult> SearchByAssigneeId(int assigneeId, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByAssigneeId(
+        int assigneeId,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.SearchByAssigneeIdAsync(assigneeId, isActive);
         return Ok(tasks);
     }
 
     [HttpGet("search/created-by/{createdById}")]
-    public async Task<IActionResult> SearchByCreatedById(int createdById, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> SearchByCreatedById(
+        int createdById,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.SearchByCreatedByIdAsync(createdById, isActive);
         return Ok(tasks);
@@ -107,35 +121,48 @@ public class WorkTaskController : ControllerBase
     #region Filter
 
     [HttpGet("filter/priority/{priority}")]
-    public async Task<IActionResult> FilterByPriority(TaskPriority priority, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByPriority(
+        TaskPriority priority,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.FilterByPriorityAsync(priority, isActive);
         return Ok(tasks);
     }
 
     [HttpGet("filter/status/{status}")]
-    public async Task<IActionResult> FilterByStatus(TaskStatuss status, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByStatus(
+        TaskStatuss status,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.FilterByStatusAsync(status, isActive);
         return Ok(tasks);
     }
 
     [HttpGet("filter/completed-at")]
-    public async Task<IActionResult> FilterByCompletedAt([FromQuery] DateTime fromDate, [FromQuery] DateTime toDate, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByCompletedAt(
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.FilterByCompletedAtAsync(fromDate, toDate, isActive);
         return Ok(tasks);
     }
 
     [HttpGet("filter/created-at")]
-    public async Task<IActionResult> FilterByCreatedAt([FromQuery] DateTime fromDate, [FromQuery] DateTime toDate, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByCreatedAt(
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.FilterByCreatedAtAsync(fromDate, toDate, isActive);
         return Ok(tasks);
     }
 
     [HttpGet("filter/updated-at")]
-    public async Task<IActionResult> FilterByUpdatedAt([FromQuery] DateTime fromDate, [FromQuery] DateTime toDate, [FromQuery] bool isActive = true)
+    public async Task<IActionResult> FilterByUpdatedAt(
+        [FromQuery] DateTime fromDate,
+        [FromQuery] DateTime toDate,
+        [FromQuery] bool isActive = true)
     {
         var tasks = await _workTaskService.FilterByUpdatedAtAsync(fromDate, toDate, isActive);
         return Ok(tasks);

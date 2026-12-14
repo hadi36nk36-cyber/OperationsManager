@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.Project;
 using OperationsManager.Api.Application.Interfaces.Services;
 using OperationsManager.Api.Domain.Enums;
@@ -7,6 +8,7 @@ namespace OperationsManager.Api.Presentation.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ProjectController : ControllerBase
 {
     private readonly IProjectService _projectService;
@@ -35,6 +37,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Create(ProjectDto dto)
     {
         var id = await _projectService.CreateAsync(dto);
@@ -43,6 +46,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpPut]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Update(ProjectDto dto)
     {
         await _projectService.UpdateAsync(dto);
@@ -51,6 +55,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         await _projectService.DeleteAsync(id);
@@ -59,6 +64,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpPatch("{id}/activate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Activate(int id)
     {
         await _projectService.ActivateAsync(id);
@@ -67,6 +73,7 @@ public class ProjectController : ControllerBase
     }
 
     [HttpPatch("{id}/deactivate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Deactivate(int id)
     {
         await _projectService.DeactivateAsync(id);

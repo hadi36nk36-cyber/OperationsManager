@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.Announcement;
 using OperationsManager.Api.Application.Interfaces.Services;
@@ -7,6 +8,7 @@ namespace OperationsManager.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin,DepartmentManager")]
 public class AnnouncementController : ControllerBase
 {
     private readonly IAnnouncementService _announcementService;

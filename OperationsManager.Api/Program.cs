@@ -14,6 +14,7 @@ using OperationsManager.Api.Persistence;
 using OperationsManager.Api.Persistence.Repositories;
 using Scalar.AspNetCore;
 using System.Text;
+using System.Threading.RateLimiting;
 
 namespace OperationsManager.Api
 {
@@ -58,6 +59,7 @@ namespace OperationsManager.Api
             builder.Services.AddScoped<IMeetingRepository, MeetingRepository>();
             builder.Services.AddScoped<IMeetingAttendeeRepository, MeetingAttendeeRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 
             #endregion
 
@@ -75,14 +77,10 @@ namespace OperationsManager.Api
             builder.Services.AddScoped<IAnnouncementService, AnnouncementService>();
             builder.Services.AddScoped<IMeetingService, MeetingService>();
             builder.Services.AddScoped<IMeetingAttendeeService, MeetingAttendeeService>();
-
-            #endregion
-
-            #region Authentication DI
-
-            builder.Services.AddScoped<PasswordHasher>();
-            builder.Services.AddScoped<JwtTokenService>();
+            builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+            builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 
             #endregion
 
@@ -126,19 +124,47 @@ namespace OperationsManager.Api
 
             #endregion
 
+            #region Rate Limiting
+
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.GlobalLimiter =
+                    PartitionedRateLimiter.Create<HttpContext, string>(
+                        httpContext =>
+                            RateLimitPartition.GetFixedWindowLimiter(
+                                partitionKey:
+                                    httpContext.Connection.RemoteIpAddress?.ToString()
+                                    ?? "Unknown",
+
+                                factory: _ => new FixedWindowRateLimiterOptions
+                                {
+                                    PermitLimit = 100,
+                                    Window = TimeSpan.FromMinutes(1),
+                                    QueueLimit = 0,
+                                    AutoReplenishment = true
+                                }));
+
+                options.RejectionStatusCode =
+                    StatusCodes.Status429TooManyRequests;
+            });
+
+            #endregion
+
             var app = builder.Build();
 
             #region Auto Migration
 
             using (var scope = app.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider
+                var serviceProvider = scope.ServiceProvider;
+
+                var dbContext = serviceProvider
                     .GetRequiredService<AppDbContext>();
 
-                var passwordHasher = scope.ServiceProvider
-                    .GetRequiredService<PasswordHasher>();
+                var passwordHasher = serviceProvider
+                    .GetRequiredService<IPasswordHasher>();
 
-                var logger = scope.ServiceProvider
+                var logger = serviceProvider
                     .GetRequiredService<ILogger<Program>>();
 
                 try
@@ -175,14 +201,39 @@ namespace OperationsManager.Api
 
             app.UseAuthorization();
 
+            app.UseRateLimiter();
+
             app.MapControllers();
 
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
-                app.MapScalarApiReference();
+                app.MapScalarApiReference(options =>
+                {
+                    options
+                        .WithTitle("OperationManager API")
+                        .SortTagsAlphabetically()
+                        .SortOperationsByMethod();
+                });
+            }
+            if (!app.Environment.IsDevelopment())
+            {
+                var url = "https://localhost:7000/scalar/v1"; 
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = url,
+                        UseShellExecute = true
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Could not open browser: {ex.Message}");
+                }
             }
 
+            app.Run();
             #endregion
 
             #region Database Connection Check

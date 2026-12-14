@@ -5,7 +5,6 @@ using OperationsManager.Api.Application.Interfaces.Services;
 using OperationsManager.Api.Domain.Entities;
 using OperationsManager.Api.Domain.Enums;
 using OperationsManager.Api.Domain.Exceptions;
-using OperationsManager.Api.Domain.Exceptions;
 
 namespace OperationsManager.Api.Application.Services;
 
@@ -68,12 +67,6 @@ public class MeetingAttendeeService : IMeetingAttendeeService
 
     #endregion
 
-    #region Search
-
-    // برای این موجودیت جست‌وجو تعریف نشده است.
-
-    #endregion
-
     #region Filter
 
     public async Task<List<MeetingAttendeeDto>> GetByMeetingIdAsync(int meetingId)
@@ -107,12 +100,28 @@ public class MeetingAttendeeService : IMeetingAttendeeService
 
     #region Rules
 
-    public async Task AcceptAsync(int id)
+    private async Task<MeetingAttendee> GetOwnedAttendeeAsync(
+        int id,
+        int currentUserId)
     {
         var attendee = await _attendeeRepo.GetByIdAsync(id);
 
         if (attendee == null)
             throw new NotFoundException("شرکت‌کننده مورد نظر یافت نشد.");
+
+        var employeeId =
+            await _attendeeRepo.GetEmployeeIdByUserIdAsync(currentUserId);
+
+        if (employeeId == null || attendee.EmployeeId != employeeId.Value)
+            throw new OperationNotAllowedException(
+                "شما مجاز به پاسخ‌گویی به دعوت‌نامه این کارمند نیستید.");
+
+        return attendee;
+    }
+
+    public async Task AcceptAsync(int id, int currentUserId)
+    {
+        var attendee = await GetOwnedAttendeeAsync(id, currentUserId);
 
         if (attendee.Status != AttendeeStatus.Invited)
             throw new OperationNotAllowedException(
@@ -144,12 +153,9 @@ public class MeetingAttendeeService : IMeetingAttendeeService
         await _attendeeRepo.UpdateAsync(attendee);
     }
 
-    public async Task DeclineAsync(int id)
+    public async Task DeclineAsync(int id, int currentUserId)
     {
-        var attendee = await _attendeeRepo.GetByIdAsync(id);
-
-        if (attendee == null)
-            throw new NotFoundException("شرکت‌کننده مورد نظر یافت نشد.");
+        var attendee = await GetOwnedAttendeeAsync(id, currentUserId);
 
         if (attendee.Status != AttendeeStatus.Invited)
             throw new OperationNotAllowedException(

@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.Document;
 using OperationsManager.Api.Application.Interfaces.Services;
@@ -8,6 +8,7 @@ namespace OperationsManager.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class DocumentController : ControllerBase
 {
     private readonly IDocumentService _documentService;
@@ -34,6 +35,7 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Create([FromBody] DocumentDto dto)
     {
         await _documentService.CreateAsync(dto);
@@ -41,6 +43,7 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Update(int id, [FromBody] DocumentDto dto)
     {
         if (id != dto.Id)
@@ -51,6 +54,7 @@ public class DocumentController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         await _documentService.DeleteAsync(id);
@@ -58,6 +62,7 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPatch("{id}/activate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Activate(int id)
     {
         await _documentService.ActivateAsync(id);
@@ -65,6 +70,7 @@ public class DocumentController : ControllerBase
     }
 
     [HttpPatch("{id}/deactivate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Deactivate(int id)
     {
         await _documentService.DeactivateAsync(id);

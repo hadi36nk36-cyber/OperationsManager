@@ -1,8 +1,9 @@
 ﻿using System.Security.Cryptography;
+using OperationsManager.Api.Application.Interfaces.Services;
 
 namespace OperationsManager.Api.Infrastructure.Services;
 
-public class PasswordHasher
+public class PasswordHasher : IPasswordHasher
 {
     private const int SaltSize = 16;
     private const int KeySize = 32;
@@ -28,9 +29,15 @@ public class PasswordHasher
         {
             var parts = passwordHash.Split('.');
 
+            if (parts.Length != 3)
+                return false;
+
             int iterations = int.Parse(parts[0]);
             byte[] salt = Convert.FromBase64String(parts[1]);
             byte[] expectedHash = Convert.FromBase64String(parts[2]);
+
+            if (iterations <= 0 || expectedHash.Length == 0)
+                return false;
 
             byte[] actualHash = Rfc2898DeriveBytes.Pbkdf2(
                 password,

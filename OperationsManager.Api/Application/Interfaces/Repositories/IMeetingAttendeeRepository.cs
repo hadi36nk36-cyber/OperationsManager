@@ -30,6 +30,6 @@ public interface IMeetingAttendeeRepository
         int employeeId,
         int meetingId,
         DateTime scheduledAt);
-
+    Task<int?> GetEmployeeIdByUserIdAsync(int userId);
     #endregion
 }

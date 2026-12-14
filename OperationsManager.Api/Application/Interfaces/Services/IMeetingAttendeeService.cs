@@ -21,8 +21,8 @@ public interface IMeetingAttendeeService
 
     #region Rules
 
-    Task AcceptAsync(int id);
-    Task DeclineAsync(int id);
+    Task AcceptAsync(int id, int currentUserId);
+    Task DeclineAsync(int id, int currentUserId);
 
     #endregion
 }

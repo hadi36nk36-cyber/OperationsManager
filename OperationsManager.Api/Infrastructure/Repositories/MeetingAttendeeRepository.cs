@@ -124,6 +124,12 @@ public class MeetingAttendeeRepository : IMeetingAttendeeRepository
                 a.Meeting.MeetingStatus != MeetingStatus.Cancelled &&
                 a.Meeting.ScheduledAt.Date == scheduledAt.Date);
     }
-
+    public async Task<int?> GetEmployeeIdByUserIdAsync(int userId)
+    {
+        return await _context.Users
+            .Where(x => x.Id == userId)
+            .Select(x => (int?)x.EmployeeId)
+            .FirstOrDefaultAsync();
+    }
     #endregion
 }

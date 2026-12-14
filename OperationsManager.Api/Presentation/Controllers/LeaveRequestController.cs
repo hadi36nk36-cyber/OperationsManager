@@ -24,6 +24,7 @@ public class LeaveRequestController : ControllerBase
     #region CRUD
 
     [HttpGet]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> GetAll()
     {
         var requests = await _leaveRequestService.GetAllAsync();
@@ -31,6 +32,7 @@ public class LeaveRequestController : ControllerBase
     }
 
     [HttpGet("{id}")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> GetById(int id)
     {
         var request = await _leaveRequestService.GetByIdAsync(id);
@@ -49,6 +51,7 @@ public class LeaveRequestController : ControllerBase
     #region Search
 
     [HttpGet("search/code/{requestCode}")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> SearchByRequestCode(string requestCode)
     {
         var request = await _leaveRequestService.SearchByRequestCodeAsync(requestCode);
@@ -56,6 +59,7 @@ public class LeaveRequestController : ControllerBase
     }
 
     [HttpGet("search/employee/{employeeId}")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> SearchByEmployeeId(int employeeId)
     {
         var requests = await _leaveRequestService.SearchByEmployeeIdAsync(employeeId);
@@ -67,6 +71,7 @@ public class LeaveRequestController : ControllerBase
     #region Filter
 
     [HttpGet("filter/status/{status}")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> FilterByStatus(int status)
     {
         var requests = await _leaveRequestService.FilterByStatusAsync(status);
@@ -74,6 +79,7 @@ public class LeaveRequestController : ControllerBase
     }
 
     [HttpGet("filter/created")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> FilterByCreatedAt(
         DateTime fromDate,
         DateTime toDate)
@@ -83,6 +89,7 @@ public class LeaveRequestController : ControllerBase
     }
 
     [HttpGet("filter/updated")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> FilterByUpdatedAt(
         DateTime fromDate,
         DateTime toDate)
@@ -96,6 +103,7 @@ public class LeaveRequestController : ControllerBase
     #region Rules
 
     [HttpPost("{id}/accept")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Accept(int id)
     {
         await _leaveRequestService.AcceptAsync(id, CurrentUserId);
@@ -103,6 +111,7 @@ public class LeaveRequestController : ControllerBase
     }
 
     [HttpPost("{id}/reject")]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Reject(int id, string? rejectionReason)
     {
         await _leaveRequestService.RejectAsync(

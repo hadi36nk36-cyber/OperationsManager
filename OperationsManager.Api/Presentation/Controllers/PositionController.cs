@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using OperationsManager.Api.Application.DTOs.Position;
 using OperationsManager.Api.Application.Interfaces.Services;
 
@@ -6,6 +7,7 @@ namespace OperationsManager.Api.Presentation.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class PositionController : ControllerBase
 {
     private readonly IPositionService _positionService;
@@ -34,6 +36,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Create([FromBody] PositionDto dto)
     {
         var id = await _positionService.CreateAsync(dto);
@@ -42,6 +45,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpPut]
+    [Authorize(Roles = "Admin,DepartmentManager")]
     public async Task<IActionResult> Update([FromBody] PositionDto dto)
     {
         await _positionService.UpdateAsync(dto);
@@ -50,6 +54,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         await _positionService.DeleteAsync(id);
@@ -58,6 +63,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpPatch("{id:int}/activate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Activate(int id)
     {
         await _positionService.ActivateAsync(id);
@@ -66,6 +72,7 @@ public class PositionController : ControllerBase
     }
 
     [HttpPatch("{id:int}/deactivate")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Deactivate(int id)
     {
         await _positionService.DeactivateAsync(id);
@@ -96,7 +103,8 @@ public class PositionController : ControllerBase
         int departmentId,
         [FromQuery] bool isActive = true)
     {
-        var positions = await _positionService.FilterByDepartmentIdAsync(departmentId, isActive);
+        var positions = await _positionService.FilterByDepartmentIdAsync(
+            departmentId, isActive);
 
         return Ok(positions);
     }
@@ -107,7 +115,8 @@ public class PositionController : ControllerBase
         [FromQuery] DateTime toDate,
         [FromQuery] bool isActive = true)
     {
-        var positions = await _positionService.FilterByCreatedAtAsync(fromDate, toDate, isActive);
+        var positions = await _positionService.FilterByCreatedAtAsync(
+            fromDate, toDate, isActive);
 
         return Ok(positions);
     }
@@ -118,7 +127,8 @@ public class PositionController : ControllerBase
         [FromQuery] DateTime toDate,
         [FromQuery] bool isActive = true)
     {
-        var positions = await _positionService.FilterByUpdatedAtAsync(fromDate, toDate, isActive);
+        var positions = await _positionService.FilterByUpdatedAtAsync(
+            fromDate, toDate, isActive);
 
         return Ok(positions);
     }
