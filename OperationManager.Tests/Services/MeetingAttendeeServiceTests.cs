@@ -137,6 +137,9 @@ public class MeetingAttendeeServiceTests
         _repoMock.Setup(r => r.GetByIdAsync(1))
             .ReturnsAsync(attendee);
 
+        _repoMock.Setup(r => r.GetEmployeeIdByUserIdAsync(2))
+            .ReturnsAsync(2);
+
         _repoMock.Setup(r => r.IsEmployeeActiveAsync(2))
             .ReturnsAsync(true);
 
@@ -144,7 +147,7 @@ public class MeetingAttendeeServiceTests
                 2, 1, attendee.Meeting.ScheduledAt))
             .ReturnsAsync(false);
 
-        await _service.AcceptAsync(1);
+        await _service.AcceptAsync(1, 2);
 
         Assert.Equal(AttendeeStatus.Accepted, attendee.Status);
 
@@ -158,7 +161,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync((MeetingAttendee?)null);
 
         await Assert.ThrowsAsync<NotFoundException>(
-            () => _service.AcceptAsync(1));
+            () => _service.AcceptAsync(1, 2));
     }
 
     [Fact]
@@ -173,7 +176,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync(false);
 
         await Assert.ThrowsAsync<OperationNotAllowedException>(
-            () => _service.AcceptAsync(1));
+            () => _service.AcceptAsync(1, 2));
 
         _repoMock.Verify(r => r.UpdateAsync(It.IsAny<MeetingAttendee>()),
             Times.Never);
@@ -189,7 +192,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync(attendee);
 
         await Assert.ThrowsAsync<OperationNotAllowedException>(
-            () => _service.AcceptAsync(1));
+            () => _service.AcceptAsync(1, 2));
 
         _repoMock.Verify(r => r.UpdateAsync(It.IsAny<MeetingAttendee>()),
             Times.Never);
@@ -205,7 +208,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync(attendee);
 
         await Assert.ThrowsAsync<OperationNotAllowedException>(
-            () => _service.AcceptAsync(1));
+            () => _service.AcceptAsync(1, 2));
 
         _repoMock.Verify(r => r.UpdateAsync(It.IsAny<MeetingAttendee>()),
             Times.Never);
@@ -227,7 +230,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync(true);
 
         await Assert.ThrowsAsync<OperationNotAllowedException>(
-            () => _service.AcceptAsync(1));
+            () => _service.AcceptAsync(1, 2));
 
         _repoMock.Verify(r => r.UpdateAsync(It.IsAny<MeetingAttendee>()),
             Times.Never);
@@ -243,7 +246,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync(attendee);
 
         await Assert.ThrowsAsync<OperationNotAllowedException>(
-            () => _service.AcceptAsync(1));
+            () => _service.AcceptAsync(1, 2));
 
         _repoMock.Verify(r => r.UpdateAsync(It.IsAny<MeetingAttendee>()),
             Times.Never);
@@ -261,7 +264,10 @@ public class MeetingAttendeeServiceTests
         _repoMock.Setup(r => r.GetByIdAsync(1))
             .ReturnsAsync(attendee);
 
-        await _service.DeclineAsync(1);
+        _repoMock.Setup(r => r.GetEmployeeIdByUserIdAsync(2))
+            .ReturnsAsync(2);
+
+        await _service.DeclineAsync(1, 2);
 
         Assert.Equal(AttendeeStatus.Declined, attendee.Status);
 
@@ -278,7 +284,7 @@ public class MeetingAttendeeServiceTests
             .ReturnsAsync(attendee);
 
         await Assert.ThrowsAsync<OperationNotAllowedException>(
-            () => _service.DeclineAsync(1));
+            () => _service.DeclineAsync(1, 2));
 
         _repoMock.Verify(r => r.UpdateAsync(It.IsAny<MeetingAttendee>()),
             Times.Never);
